@@ -6,5 +6,19 @@
   "background_color": "#101010",
   "theme_color": "#111111",
   "description": "Daily pre-ride checklist, ride logbook and maintenance tracker for KTM Duke 250.",
-  "icons": []
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "scope": "./"
 }
