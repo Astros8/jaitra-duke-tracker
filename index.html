@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<title>Jaitra – Duke 250 Tracker</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#101010;--panel:#1c1c1c;--panel2:#262626;--text:#f5f5f5;--muted:#aaa;--orange:#ff6b00;--green:#39c779;--red:#ff5959}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;padding-bottom:82px}
+header{padding:22px 18px 16px;background:linear-gradient(135deg,#171717,#292018);border-bottom:1px solid #383838}
+.brand{font-size:12px;letter-spacing:3px;color:var(--orange);font-weight:800}.name{font-size:27px;font-weight:900;margin:3px 0}.sub{color:var(--muted);font-size:12px}
+main{max-width:680px;margin:auto;padding:14px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#181818;border-top:1px solid #333;display:flex;justify-content:space-around;padding:9px 4px calc(9px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:none;color:#aaa;border:0;font-size:11px;padding:5px;display:grid;gap:3px;justify-items:center}nav button.active{color:var(--orange)}nav b{font-size:19px}
+.page{display:none}.page.active{display:block}
+.card{background:var(--panel);border:1px solid #303030;border-radius:16px;padding:15px;margin:12px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.muted{color:var(--muted)}h2{font-size:18px;margin:8px 0}h3{font-size:14px;margin:0}
+.progress{height:9px;background:#383838;border-radius:20px;overflow:hidden;margin:12px 0}.bar{height:100%;background:var(--orange);width:0;transition:.2s}
+.stat{font-size:25px;font-weight:850}.tag{font-size:11px;color:var(--orange);font-weight:800;letter-spacing:1px}
+.item{display:flex;gap:11px;align-items:flex-start;padding:11px 0;border-bottom:1px solid #303030}.item:last-child{border:0}.item input{accent-color:var(--orange);width:20px;height:20px;margin:1px 0 0}.item label{flex:1;line-height:1.35}
+input,select,textarea{width:100%;background:#111;color:var(--text);border:1px solid #444;border-radius:10px;padding:12px;font:inherit;margin:6px 0 12px}
+button.primary{background:var(--orange);color:#111;border:0;border-radius:11px;padding:12px 15px;font-weight:850;width:100%;margin-top:5px}
+button.secondary{background:#333;color:white;border:1px solid #555;border-radius:10px;padding:10px 12px}
+button.danger{background:#3a2020;color:#ffb0b0;border:1px solid #693333;border-radius:10px;padding:10px 12px}
+small{color:var(--muted)}.empty{color:var(--muted);text-align:center;padding:20px}
+.group-title{color:var(--orange);font-size:12px;letter-spacing:1px;font-weight:850;margin:15px 0 2px}
+.entry{padding:12px 0;border-bottom:1px solid #333}.entry:last-child{border:0}
+#toast{position:fixed;bottom:82px;left:50%;transform:translateX(-50%);background:#eee;color:#111;padding:10px 15px;border-radius:20px;display:none;z-index:9;font-weight:700}
+</style>
+</head>
+<body>
+<header><div class="brand">YOUR RIDE. YOUR RECORD.</div><div class="name">JAITRA <span style="color:var(--orange)">//</span></div><div class="sub">KTM DUKE 250 · DAILY RIDE & MAINTENANCE TRACKER</div></header>
+<main>
+<section id="home" class="page active">
+ <div class="card">
+  <div class="row"><div><div class="tag">TODAY'S INSPECTION</div><h2 id="todayText"></h2></div><div class="stat" id="percent">0%</div></div>
+  <div class="progress"><div class="bar" id="progressBar"></div></div>
+  <div class="row"><small id="countText">0 / 28 checks</small><span id="status" class="tag">NOT STARTED</span></div>
+ </div>
+ <div class="card"><div class="row"><div><div class="tag">ODOMETER</div><div class="stat" id="latestOdo">— km</div></div><div><div class="tag">TOTAL LOGS</div><div class="stat" id="rideCount">0</div></div></div></div>
+ <div class="card"><h2>Before you ride</h2><p class="muted">Complete the safety checks below. If a critical item fails, don't ride until it is fixed.</p><button class="primary" onclick="showPage('checklist')">START DAILY CHECK</button></div>
+ <div class="card"><div class="tag">QUICK REMINDER</div><p style="margin-bottom:0">Check tyre pressure when tyres are cold. Check coolant only when the engine is cold. Never open a hot radiator cap.</p></div>
+</section>
+<section id="checklist" class="page">
+ <div class="row"><div><div class="tag">PRE-RIDE INSPECTION</div><h2 id="checkDate"></h2></div><button class="secondary" onclick="resetToday()">Reset</button></div>
+ <div class="card"><div class="row"><b>Completion</b><b id="checkCount">0/28</b></div><div class="progress"><div class="bar" id="checkBar"></div></div><div id="checks"></div></div>
+ <button class="primary" onclick="saveChecklist()">SAVE TODAY'S CHECK</button>
+</section>
+<section id="rides" class="page">
+ <div class="tag">RIDE LOGBOOK</div><h2>Record a ride</h2>
+ <div class="card">
+  <label>Date</label><input id="rideDate" type="date">
+  <label>Odometer reading (km)</label><input id="odo" type="number" min="0" placeholder="e.g. 2450">
+  <label>Distance ridden (km) – optional</label><input id="distance" type="number" min="0" placeholder="e.g. 25">
+  <label>Destination / route</label><input id="destination" placeholder="e.g. Office commute">
+  <label>Notes</label><textarea id="rideNotes" rows="2" placeholder="Anything unusual?"></textarea>
+  <button class="primary" onclick="addRide()">SAVE RIDE</button>
+ </div>
+ <div class="card"><h2>Ride history</h2><div id="rideHistory" class="muted">No rides logged yet.</div></div>
+</section>
+<section id="maintenance" class="page">
+ <div class="tag">BIKE CARE</div><h2>Maintenance records</h2>
+ <div class="card">
+  <label>Maintenance item</label><select id="maintType"><option>Engine oil / oil filter</option><option>Coolant</option><option>Chain clean & lubrication</option><option>Chain slack adjustment</option><option>Brake pads / brake fluid</option><option>Tyres</option><option>Air filter</option><option>Battery</option><option>General service</option><option>Other</option></select>
+  <label>Date completed</label><input id="maintDate" type="date">
+  <label>Odometer (km)</label><input id="maintOdo" type="number" min="0" placeholder="e.g. 2500">
+  <label>Next due (km) – optional</label><input id="nextKm" type="number" min="0" placeholder="e.g. 5000">
+  <label>Notes / cost</label><input id="maintNotes" placeholder="Details, amount paid, workshop">
+  <button class="primary" onclick="addMaintenance()">SAVE MAINTENANCE</button>
+ </div>
+ <div class="card"><h2>Service & maintenance history</h2><div id="maintHistory" class="muted">No maintenance records yet.</div></div>
+</section>
+<section id="settings" class="page">
+ <div class="tag">YOUR DATA</div><h2>Backup & settings</h2>
+ <div class="card"><h3>Backup your records</h3><p class="muted">Your records are saved on this phone/browser. Export a backup before clearing browser data or changing phones.</p><button class="primary" onclick="exportData()">EXPORT BACKUP</button><label style="display:block;margin-top:15px">Restore backup</label><input id="importFile" type="file" accept="application/json" onchange="importData(event)"></div>
+ <div class="card"><h3>About Jaitra</h3><p class="muted">A personal tracker for your KTM Duke 250. This app does not diagnose mechanical faults. Follow the KTM owner's manual for service intervals, tyre pressures, chain slack and fluid specifications.</p></div>
+ <div class="card"><h3>Clear all app data</h3><button class="danger" onclick="clearAll()">Delete all local records</button></div>
+</section>
+</main>
+<nav>
+ <button class="active" data-page="home" onclick="showPage('home')"><b>⌂</b>Home</button>
+ <button data-page="checklist" onclick="showPage('checklist')"><b>☑</b>Checks</button>
+ <button data-page="rides" onclick="showPage('rides')"><b>↗</b>Rides</button>
+ <button data-page="maintenance" onclick="showPage('maintenance')"><b>⚙</b>Care</button>
+ <button data-page="settings" onclick="showPage('settings')"><b>☷</b>Data</button>
+</nav><div id="toast"></div>
+<script>
+const groups=[
+["TYRES & WHEELS",["Front tyre condition and pressure","Rear tyre condition and pressure","No nails, cuts, cracks or punctures","Wheels look undamaged"]],
+["BRAKES & CONTROLS",["Front brake lever feels normal","Rear brake pedal feels normal","Clutch lever moves freely","Throttle returns smoothly","Handlebar turns freely"]],
+["ENGINE & FLUIDS",["Engine oil level checked as manual directs","Coolant between MIN and MAX (engine cold)","No visible oil or coolant leaks","Brake fluid levels checked","No fuel leak or fuel smell"]],
+["ELECTRICALS",["Headlight and high beam work","Indicators work","Brake lights work","Horn works","Instrument cluster / warning lights checked"]],
+["CHAIN & BIKE",["Chain slack inspected","Chain lubricated if needed","Side stand works and returns","Mirrors adjusted","Number plate secure"]],
+["RIDER & DOCUMENTS",["Helmet on and strap fastened","Riding gloves and suitable footwear","Driving licence and vehicle documents available","Fuel sufficient for the ride"]]
+];
+const KEY="jaitra_duke_v1";
+let db=JSON.parse(localStorage.getItem(KEY)||'{"checks":{},"rides":[],"maintenance":[]}');
+let today=new Date().toISOString().slice(0,10);
+function persist(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function toast(s){let t=document.getElementById("toast");t.textContent=s;t.style.display="block";setTimeout(()=>t.style.display="none",2200)}
+function showPage(p){document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));document.getElementById(p).classList.add("active");document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===p));renderAll()}
+function totalChecks(){return groups.reduce((n,g)=>n+g[1].length,0)}
+function checkKey(g,item){return g+"::"+item}
+function renderChecks(){let root=document.getElementById("checks");root.innerHTML="";let vals=db.checks[today]||{};groups.forEach(([g,items])=>{let title=document.createElement("div");title.className="group-title";title.textContent=g;root.appendChild(title);items.forEach(item=>{let wrap=document.createElement("div");wrap.className="item";let cb=document.createElement("input");cb.type="checkbox";cb.checked=!!vals[checkKey(g,item)];cb.id="c"+Math.random().toString(36).slice(2);cb.onchange=()=>{db.checks[today]=db.checks[today]||{};db.checks[today][checkKey(g,item)]=cb.checked;persist()};let lab=document.createElement("label");lab.htmlFor=cb.id;lab.textContent=item;wrap.append(cb,lab);root.appendChild(wrap)})})}
+function renderProgress(){let vals=db.checks[today]||{},done=Object.values(vals).filter(Boolean).length,total=totalChecks(),pct=Math.round(done/total*100);document.getElementById("todayText").textContent=new Date(today+"T12:00:00").toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short",year:"numeric"});document.getElementById("percent").textContent=pct+"%";document.getElementById("progressBar").style.width=pct+"%";document.getElementById("countText").textContent=done+" / "+total+" checks";document.getElementById("status").textContent=pct===100?"ALL MARKED":"IN PROGRESS";document.getElementById("checkDate").textContent=document.getElementById("todayText").textContent;document.getElementById("checkCount").textContent=done+"/"+total;document.getElementById("checkBar").style.width=pct+"%"}
+function renderRides(){let r=[...db.rides].reverse();document.getElementById("rideCount").textContent=db.rides.length;document.getElementById("latestOdo").textContent=(db.rides.length?db.rides[db.rides.length-1].odo:"—")+" km";document.getElementById("rideHistory").innerHTML=r.length?r.map(x=>`<div class="entry"><b>${esc(x.date)} · ${esc(x.odo)} km</b><div class="muted">${esc(x.destination||"Ride")}${x.distance?" · "+esc(x.distance)+" km ridden":""}</div><small>${esc(x.notes||"")}</small></div>`).join(""):'<div class="empty">No rides logged yet.</div>'}
+function renderMaint(){let r=[...db.maintenance].reverse();document.getElementById("maintHistory").innerHTML=r.length?r.map(x=>`<div class="entry"><b>${esc(x.type)}</b><div class="muted">${esc(x.date)} · ${esc(x.odo||"—")} km</div><small>${x.nextKm?"Next due at "+esc(x.nextKm)+" km · ":""}${esc(x.notes||"")}</small></div>`).join(""):'<div class="empty">No maintenance records yet.</div>'}
+function renderAll(){renderProgress();renderChecks();renderRides();renderMaint()}
+function resetToday(){if(confirm("Clear today's checklist ticks?")){db.checks[today]={};persist();toast("Today's checks reset")}}
+function saveChecklist(){persist();toast("Today's checklist saved")}
+function addRide(){let odo=Number(document.getElementById("odo").value);if(!odo){toast("Enter odometer reading");return}db.rides.push({date:document.getElementById("rideDate").value||today,odo,distance:document.getElementById("distance").value,destination:document.getElementById("destination").value,notes:document.getElementById("rideNotes").value});["odo","distance","destination","rideNotes"].forEach(id=>document.getElementById(id).value="");persist();toast("Ride saved")}
+function addMaintenance(){let type=document.getElementById("maintType").value,date=document.getElementById("maintDate").value||today,odo=document.getElementById("maintOdo").value,nextKm=document.getElementById("nextKm").value,notes=document.getElementById("maintNotes").value;db.maintenance.push({type,date,odo,nextKm,notes});["maintOdo","nextKm","maintNotes"].forEach(id=>document.getElementById(id).value="");persist();toast("Maintenance saved")}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="jaitra-backup-"+today+".json";a.click();URL.revokeObjectURL(a.href);toast("Backup exported")}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.checks||!Array.isArray(x.rides)||!Array.isArray(x.maintenance))throw 0;db=x;persist();toast("Backup restored")}catch{toast("Invalid backup file")}};r.readAsText(f)}
+function clearAll(){if(confirm("Permanently delete all Jaitra records on this browser? Export a backup first if needed.")){db={checks:{},rides:[],maintenance:[]};persist();toast("All local records deleted")}}
+document.getElementById("rideDate").value=today;document.getElementById("maintDate").value=today;renderAll();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script>
+</body></html>

@@ -1,0 +1,10 @@
+{
+  "name": "Jaitra \u2013 Duke 250 Tracker",
+  "short_name": "Jaitra",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#101010",
+  "theme_color": "#111111",
+  "description": "Daily pre-ride checklist, ride logbook and maintenance tracker for KTM Duke 250.",
+  "icons": []
+}
